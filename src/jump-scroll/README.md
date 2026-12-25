@@ -14,7 +14,23 @@ Non-browser module exports build helpers (for building CSP rules, etc).
 
 ## Web Details
   + ~13k full, ~4.4k gzip
-  + Axe core 4.8.2 pass
+  + Axe core pass (automated in the test suite; see below)
+
+## Testing
+Playwright tests live in the repository root under `test/jump-scroll/` and run
+via `npm test` (build, lint, then `playwright test`). They cover core rendering
+and navigation, scroll-spy/`currentTarget` tracking (including an
+anchor-proximity regression), the public API and interaction surface
+(keyboard, `currentTarget`/`jumpScroll` validation, `display` modes,
+`colormap`, custom `target`), and accessibility.
+
+Accessibility is checked with [axe-core](https://github.com/dequelabs/axe-core)
+inside the Playwright suite (`test/jump-scroll/a11y.test.js`), so it runs in CI.
+The component package also keeps a manual axe CLI script:
+
+```sh
+npm run a11y   # runs the axe CLI against the local demo (requires a running server)
+```
 
 ## Attributes and Properties
 
@@ -59,9 +75,9 @@ Non-browser module exports build helpers (for building CSP rules, etc).
 
 ## Javascript Properties and Methods
 
-* `currentTarget` **Property** - Assign an `HTMLElement` to set the component's internal currentTarget. The supplied `HTMLElement` must be known to the internal component target map of elements (found with the supplied `target` selector). Get this property to audit the component's internal currentTarget.  
+* `currentTarget` **Property** - Assign an `HTMLElement` to set the component's internal currentTarget. The supplied `HTMLElement` must be known to the internal component target map of elements (found with the supplied `target` selector); an element that is not in the map is ignored. Get this property to audit the component's internal currentTarget.  
 
-* `jumpScroll(HTMLElement)` **Method** - Jump directly to the given `HTMLElement`. The supplied `HTMLElement` must be known to the internal component target map of elements (found with the supplied `target` selector).  
+* `jumpScroll(HTMLElement)` **Method** - Jump directly to the given `HTMLElement`. The supplied `HTMLElement` must be known to the internal component target map of elements (found with the supplied `target` selector); an element that is not in the map is ignored.  
 
 ## Usage Example
 

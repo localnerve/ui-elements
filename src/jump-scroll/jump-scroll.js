@@ -107,7 +107,7 @@ class JumpScroll extends HTMLElement {
    * @param {HTMLElement} targetElement - The new current element.
    */
   set currentTarget (targetElement) {
-    if (this.#mapTargets.has(targetElement)) {
+    if (this.#mapTargets?.has(targetElement)) {
       this.#currentTarget = targetElement;
       this.#setAriaScrollState();
     }
@@ -120,7 +120,7 @@ class JumpScroll extends HTMLElement {
    */
   jumpScroll (targetElement) {
     if (targetElement !== this.#currentTarget) {
-      const target = this.#mapTargets.get(targetElement);
+      const target = this.#mapTargets?.get(targetElement);
       if (target) {
         this.currentTarget = target.prev;
         this.#scrollStep('next', lastTop => lastTop < window.innerHeight);
@@ -623,6 +623,12 @@ class JumpScroll extends HTMLElement {
       }
 
       this.currentTarget = order[currentIndex].el;
+      if (this.#scrollContainer) {
+        // Keep aria-valuemax in sync when the target map is rebuilt
+        // (e.g. via the `target` setter), not only at initial setup.
+        const range = this.#mapTargets.size - 1;
+        this.setAttribute('aria-valuemax', range > 0 ? range : 1);
+      }
       if (currentIndex === 0) {
         this.#update('start');
       } else if (currentIndex === order.length - 1) {
@@ -752,8 +758,53 @@ class JumpScroll extends HTMLElement {
           ? nextTarget.index > lastTarget.index
           : nextTarget.index < lastTarget.index
           ;
-        if (correctDirection && nextRatio > nextRatioThreshold) {
-          this.currentTarget = nextElement;
+
+        /**
+         * Anchor-proximity selection.
+         *
+         * Largest-ratio selection can let a tall target that merely bleeds into
+         * view below the scroll anchor steal focus from the thin target the user
+         * actually navigated to (e.g. a nested item under a section heading).
+         * Prefer the target nearest the anchor: the highest-index intersecting
+         * target that has reached the anchor line, falling back to the closest
+         * target above the anchor. Respect scroll direction so upward scrolling
+         * does not latch onto a target still entering from below.
+         */
+        let anchor = null;
+        let bestAbove = null;
+        let bestAboveDistance = Infinity;
+        for (const candidate of sorted) {
+          if (!candidate.isIntersecting) {
+            continue;
+          }
+          const candidateTarget = this.#mapTargets.get(candidate.target);
+          if (!candidateTarget) {
+            continue;
+          }
+          const candidateTop = candidate.boundingClientRect.top;
+          if (candidateTop <= 0) {
+            // Highest-index reached target is the deepest section at the anchor.
+            if (anchor === null || candidateTarget.index > anchor.target.index) {
+              anchor = { target: candidateTarget, el: candidate.target };
+            }
+          } else if (this.#scrollingDown) {
+            const distance = Math.abs(candidateTop);
+            // Scrolling down: closest target below the anchor is the next candidate.
+            if (distance < bestAboveDistance) {
+              bestAbove = { target: candidateTarget, el: candidate.target };
+              bestAboveDistance = distance;
+            }
+          }
+        }
+
+        if (anchor !== null) {
+          if (correctDirection && anchor.target.index !== lastTarget.index) {
+            this.currentTarget = anchor.el;
+          }
+        } else if (correctDirection && bestAbove !== null &&
+          bestAbove.target.index !== lastTarget.index &&
+          nextRatio > nextRatioThreshold) {
+          this.currentTarget = bestAbove.el;
         }
 
         /**
@@ -860,7 +911,7 @@ class JumpScroll extends HTMLElement {
     for (const el of targetEls) {
       this.#targetObserver.observe(el);
     }
-    const colorEls = this.#mapColors.keys();
+    const colorEls = this.#mapColors?.keys() ?? [];
     for (const el of colorEls) {
       this.#controlObserver1.observe(el);
       this.#controlObserver2.observe(el);
