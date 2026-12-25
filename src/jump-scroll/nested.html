@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta content="initial-scale=1, width=device-width" name="viewport">
+    <meta name="color-scheme" content="light dark">
+    <style>
+      :root {
+        --dark: #2a2a2a;
+        --light: #fafafa;
+        --highlight-dark: yellow;
+        --highlight-light: limegreen;
+
+        --color: var(--dark);
+        --bg-color: var(--light);
+
+        --color-focus: var(--highlight-dark);
+        --color-focus-alt: var(--highlight-light);
+
+        font-size: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --color: var(--light);
+          --bg-color: var(--dark);
+          --color-focus: var(--highlight-light);
+          --color-focus-alt: var(--highlight-dark);
+        }
+      }
+      body {
+        background-color: var(--bg-color);
+        color: var(--color);
+        font-family: 'Open Sans', sans-serif;
+      }
+      header, main, footer {
+        padding: 1em;
+      }
+      .timeline-nav {
+        position: sticky;
+        top: 0;
+        background-color: var(--bg-color);
+        padding: 0.5em 1em;
+        border-bottom: 1px solid var(--color);
+        z-index: 1;
+      }
+      .timeline-nav a {
+        margin-right: 1em;
+      }
+      .tl-section {
+        padding-bottom: 2rem;
+      }
+      h2.ps {
+        height: 32px;
+        line-height: 32px;
+        margin: 0;
+        font-size: 1.2rem;
+      }
+      .vt-list {
+        padding-top: 0.5rem;
+      }
+      .vt-item {
+        border: 1px solid var(--color);
+        margin-bottom: 0.5rem;
+        padding: 0.5em;
+        min-height: 300px;
+      }
+      .vt-item.tall {
+        min-height: 1200px;
+      }
+      .cm-region {
+        background-color: #1e6fb8;
+        color: #ffffff;
+        padding: 1rem;
+        min-height: 600px;
+      }
+      .jump-scroll {
+        --js-bg-color: var(--color);
+        --js-bg-color-focus: var(--color-focus-alt);
+        --js-width: 3.5rem;
+      }
+    </style>
+    <title>Jump Scroll Nested Target Fixture</title>
+  </head>
+  <body>
+    <nav class="timeline-nav">
+      <a class="tl-link" href="#tl-1">Timeline 1</a>
+      <a class="tl-link" href="#tl-2">Timeline 2</a>
+      <a class="tl-link" href="#tl-3">Timeline 3</a>
+    </nav>
+    <header>
+      <h1>Nested target fixture</h1>
+      <p>
+        Reproduces the site timeline shape: a thin <code>h2.ps</code> heading
+        target followed by nested <code>.vt-item.ps</code> items, one of which
+        is taller than the viewport.
+      </p>
+    </header>
+    <main>
+      <div class="cm-region" id="cm-region">
+        Colormap region (maps the control background to this color).
+      </div>
+      <jump-scroll
+        class="jump-scroll"
+        target=".ps"
+        display="best"
+        colormap="#cm-region@#1e6fb8"
+        scrollcontainer="body">
+      </jump-scroll>
+      <section class="tl-section" id="section-1">
+        <h2 class="ps" id="tl-1">Timeline 1</h2>
+        <div class="vt-list">
+          <div class="vt-item ps tall" id="tl-1-item-1">
+            Timeline 1, item 1 (tall)
+          </div>
+          <div class="vt-item ps" id="tl-1-item-2">
+            Timeline 1, item 2
+          </div>
+        </div>
+      </section>
+      <section class="tl-section" id="section-2">
+        <h2 class="ps" id="tl-2">Timeline 2</h2>
+        <div class="vt-list">
+          <div class="vt-item ps tall" id="tl-2-item-1">
+            Timeline 2, item 1 (tall)
+          </div>
+          <div class="vt-item ps" id="tl-2-item-2">
+            Timeline 2, item 2
+          </div>
+        </div>
+      </section>
+      <section class="tl-section" id="section-3">
+        <h2 class="ps" id="tl-3">Timeline 3</h2>
+        <div class="vt-list">
+          <div class="vt-item ps tall" id="tl-3-item-1">
+            Timeline 3, item 1 (tall)
+          </div>
+          <div class="vt-item ps" id="tl-3-item-2">
+            Timeline 3, item 2
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>End of fixture.</p>
+    </footer>
+    <script src="bundle.js"></script>
+  </body>
+</html>
